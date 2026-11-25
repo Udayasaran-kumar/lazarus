@@ -10,15 +10,15 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
 
 ## Tasks
 
-- [ ] 1. Scaffold project and shared types
+- [x] 1. Scaffold project and shared types
   - Initialise Vite + React + TypeScript project (`npm create vite@latest lazarus -- --template react-ts`) if not already done; confirm `tsconfig.json` has `"strict": true`.
   - Install runtime dependency `fast-check` as a dev dependency (`npm install --save-dev fast-check`).
   - Create `src/lib/types.ts` containing all shared interfaces and types from the design: `StatusCategory`, `RewriteMode`, `LinkOccurrence`, `ExtractedLink`, `CheckRequest`, `CheckResponse`, `SoftFailResult`, `ArchiveResult`, `LinkResult`, `RewriteResult`, `CsvRow`.
   - Create the directory structure: `src/lib/`, `src/components/`, `api/lib/`, `samples/`, `public/`.
   - _Requirements: 1.1, 1.2, 1.4, 2.5, 2.6, 6.7_
 
-- [ ] 2. Link extraction — tests
-  - [ ] 2.1 Write unit tests for `src/lib/extract.ts`
+- [x] 2. Link extraction — tests
+  - [x] 2.1 Write unit tests for `src/lib/extract.ts`
     - Test Markdown inline links `[text](url)`.
     - Test Markdown reference-style links `[text][id]` with `[id]: url` definitions.
     - Test Markdown bare `http(s)://` URLs outside link syntax.
@@ -43,8 +43,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - **Property 12: Line-Ending Independence** — same input with `\r\n` vs `\n`; assert identical URL sets.
     - **Validates: Requirements 16.2**
 
-- [ ] 3. Link extraction — implementation
-  - [ ] 3.1 Implement `src/lib/extract.ts`
+- [x] 3. Link extraction — implementation
+  - [x] 3.1 Implement `src/lib/extract.ts`
     - Export `extractLinks(input: string, hint?: 'markdown' | 'html' | 'bookmarks' | 'plain'): ExtractedLink[]`.
     - Auto-detect format (bookmarks by DOCTYPE, HTML by `<html`/leading `<`, Markdown by common patterns, plain otherwise).
     - Markdown: two-pass (reference definitions map, then regex walk for `[text](url)`, `![alt](url)`, `[text][id]`, bare URLs).
@@ -54,8 +54,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - Ensure offset invariant: every `occurrence.offset` satisfies `input.slice(offset, offset + url.length) === url`.
     - _Requirements: 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 5.1, 5.2, 5.3_
 
-- [ ] 4. Status classification — tests
-  - [ ] 4.1 Write unit tests for `src/lib/classify.ts`
+- [x] 4. Status classification — tests
+  - [x] 4.1 Write unit tests for `src/lib/classify.ts`
     - HTTP 2xx without soft-fail → `alive`.
     - HTTP 2xx with `softFail.isSoftFail = true` → `wounded`.
     - HTTP 404, 410 → `dead`.
@@ -69,14 +69,14 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - **Property 8: Status Classification Exhaustiveness** — `fc.integer({min: 0, max: 999})` × `fc.boolean()` for softFail; assert return value is one of `'alive' | 'dead' | 'wounded' | 'unknown'` and function never throws.
     - **Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8**
 
-- [ ] 5. Status classification — implementation
-  - [ ] 5.1 Implement `src/lib/classify.ts`
+- [x] 5. Status classification — implementation
+  - [x] 5.1 Implement `src/lib/classify.ts`
     - Export `classifyStatus(check: CheckResponse, softFail?: SoftFailResult): StatusCategory`.
     - Implement the full decision table from the design exactly; the function must be total (no uncovered case).
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8_
 
-- [ ] 6. Soft-fail detection — tests
-  - [ ] 6.1 Write unit tests for `src/lib/softfail.ts`
+- [x] 6. Soft-fail detection — tests
+  - [x] 6.1 Write unit tests for `src/lib/softfail.ts`
     - `<title>` containing `page not found` → `isSoftFail: true`.
     - `<h1>` containing `404` → `isSoftFail: true`.
     - Redirect from `/article/deep/path` to `/` → redirect-to-homepage flag.
@@ -89,8 +89,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - **Property 9: Soft-404 Keyword Detection** — `fc.oneof` over soft-404 keyword phrases placed in `<title>` and `<h1>`; assert `isSoftFail: true` and non-empty `reason`.
     - **Validates: Requirements 9.1, 9.4**
 
-- [ ] 7. Soft-fail detection — implementation
-  - [ ] 7.1 Implement `src/lib/softfail.ts`
+- [x] 7. Soft-fail detection — implementation
+  - [x] 7.1 Implement `src/lib/softfail.ts`
     - Export `detectSoftFail(originalUrl, finalUrl, bodyHtml, contentType): SoftFailResult`.
     - Check 1: keyword scan of `<title>` and first `<h1>`/`<h2>` for `page not found`, `404`, `doesn't exist`, `no longer available`, `has been removed`.
     - Check 2: redirect-to-homepage detection (path `/`, `/index.html`, `/home`, `/home/` with original depth ≥ 2).
@@ -99,7 +99,7 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - Guard body-based checks behind `bodyHtml !== null` check.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
-- [ ] 8. Checkpoint — lib foundation
+- [x] 8. Checkpoint — lib foundation
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 9. Archive lookup — tests

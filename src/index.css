@@ -1,0 +1,17 @@
+/* Lazarus — placeholder CSS; full theme in task 25 */
+:root {
+  --color-bg: #0d0d0f;
+  --color-text: #e8e6e3;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+}
