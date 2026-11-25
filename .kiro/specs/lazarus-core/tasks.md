@@ -216,8 +216,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
 - [x] 19. Checkpoint — API function and validation
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 20. InputPanel component
-  - [ ] 20.1 Implement `src/components/InputPanel.tsx`
+- [x] 20. InputPanel component
+  - [x] 20.1 Implement `src/components/InputPanel.tsx`
     - Textarea accepting pasted/typed Markdown, HTML, or plain text (up to 1,000,000 characters without truncation).
     - File-input drop zone for `bookmarks.html`; read file with the File API in-browser — no upload.
     - On submit, call `extractLinks(rawText)` and pass result to the app-level orchestrator via callback prop.
@@ -225,23 +225,23 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - On mount, check `typeof FileReader !== 'undefined'`; if unavailable, replace file UI with the message defined in Requirement 17.4.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 17.4_
 
-- [ ] 21. Tombstone component
-  - [ ] 21.1 Implement `src/components/Tombstone.tsx`
+- [x] 21. Tombstone component
+  - [x] 21.1 Implement `src/components/Tombstone.tsx`
     - Props: `LinkResult` (status Dead or Wounded).
     - Display: original URL, HTTP status code or failure reason, `reason` from SoftFailDetector when present.
     - `aria-label` describing URL and status in plain English (e.g. "Dead link: https://example.com — HTTP 404").
     - Keyboard-focusable card; expand/collapse details via Enter/Space.
     - _Requirements: 11.2, 11.5, 12.1, 12.2_
 
-- [ ] 22. Spirit component
-  - [ ] 22.1 Implement `src/components/Spirit.tsx`
+- [x] 22. Spirit component
+  - [x] 22.1 Implement `src/components/Spirit.tsx`
     - Props: `LinkResult` (status Dead or Wounded with a snapshot).
     - Display: original URL, Wayback snapshot URL as a clickable link, snapshot date formatted as `DD Month YYYY`.
     - `aria-label` (e.g. "Resurrected link: https://example.com — archived 12 March 2019").
     - _Requirements: 11.3, 12.2_
 
-- [ ] 23. Graveyard component
-  - [ ] 23.1 Implement `src/components/Graveyard.tsx`
+- [x] 23. Graveyard component
+  - [x] 23.1 Implement `src/components/Graveyard.tsx`
     - Render summary count bar: Alive / Dead / Wounded / Unknown.
     - Render three sections: Tombstones (Dead/Wounded without snapshot), Spirits (Dead/Wounded with snapshot), Alive list (compact calm list).
     - Progress indicator showing `checked / total` while batches are in-flight.
@@ -253,8 +253,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - Each status MUST have a distinct text label and icon/shape (not colour alone).
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 12.3, 13.4, 13.5, 15.6_
 
-- [ ] 24. App wiring and orchestration
-  - [ ] 24.1 Implement `src/App.tsx` and browser-side orchestration
+- [x] 24. App wiring and orchestration
+  - [x] 24.1 Implement `src/App.tsx` and browser-side orchestration
     - Accept `ExtractedLink[]` from `InputPanel`; build batches of ≤ 25 URLs (`ceil(N/25)` batches).
     - Send batches to `api/check.ts` with ≤ 4 in flight at a time (semaphore or `p-limit`-style concurrency).
     - On each batch response, pipe results through `classifyStatus` (with `detectSoftFail` where body is available) to produce `StatusCategory`.
@@ -265,8 +265,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - On unhandled rejection / `window.onerror`: catch, display plain-language banner, preserve computed results. Wrap `Graveyard` subtree in a React `ErrorBoundary`.
     - _Requirements: 1.4, 6.1, 6.9, 17.1, 17.2, 17.3, 17.5_
 
-- [ ] 25. CSS and theme
-  - [ ] 25.1 Write `src/index.css` and component CSS
+- [x] 25. CSS and theme
+  - [x] 25.1 Write `src/index.css` and component CSS
     - Dark theme using CSS custom properties; high-contrast colours.
     - Colour-contrast ratio ≥ 4.5:1 between text and background for all status labels, URLs, and body copy (WCAG 2.1 AA).
     - `@media (prefers-reduced-motion: reduce)` block: set `animation: none`, `transition: none` for all animated elements.
@@ -274,11 +274,11 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - Spooky-but-readable aesthetic consistent with the product theme.
     - _Requirements: 11.5, 12.4, 12.5_
 
-- [ ] 26. Checkpoint — components and app wiring
+- [x] 26. Checkpoint — components and app wiring
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 27. Accessibility audit and keyboard navigation
-  - [ ] 27.1 Audit and fix keyboard navigation
+- [x] 27. Accessibility audit and keyboard navigation
+  - [x] 27.1 Audit and fix keyboard navigation
     - Tab order covers every interactive element: Tombstone expand/collapse, Spirit snapshot link, rewrite buttons, copy button, download button, retry button.
     - Enter/Space activates focusable cards and buttons.
     - Verify `aria-label` and `aria-describedby` on every Tombstone and Spirit card.

@@ -47,6 +47,16 @@ export interface CheckResponse {
   reason?: string
   /** Partial body HTML (up to 64 KB), present only when soft-fail detection was possible. */
   bodyHtml?: string
+  /**
+   * The server's own verdict. The server never returns page bodies, so it runs
+   * soft-404 and redirect-to-home detection itself and reports 'wounded' here.
+   */
+  status?: StatusCategory
+}
+
+/** Response body of POST /api/check. */
+export interface CheckBatchResponse {
+  results: CheckResponse[]
 }
 
 /** Result from the soft-fail detector. */

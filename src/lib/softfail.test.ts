@@ -137,3 +137,14 @@ describe('detectSoftFail — null body', () => {
     expect(result.isSoftFail).toBe(true)
   })
 })
+
+describe('detectSoftFail without a page body (the API never sends bodies)', () => {
+  it('flags a dead GeoCities page that now redirects to another site\'s home page', () => {
+    const r = detectSoftFail('http://www.geocities.com/SiliconValley/', 'https://www.yahoo.com/', null, '')
+    expect(r.isSoftFail).toBe(true)
+  })
+  it('does not flag a link that was not redirected', () => {
+    const r = detectSoftFail('https://example.com/docs/page', 'https://example.com/docs/page', null, '')
+    expect(r.isSoftFail).toBe(false)
+  })
+})
