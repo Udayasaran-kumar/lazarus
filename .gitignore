@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.env.*
+.vercel
+coverage
+# Never ignore .kiro: the Kiroween rules require it in the repo.
