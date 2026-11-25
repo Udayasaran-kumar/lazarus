@@ -102,8 +102,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
 - [x] 8. Checkpoint — lib foundation
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Archive lookup — tests
-  - [ ] 9.1 Write unit tests for `src/lib/archive.ts` (mocked `fetch`)
+- [x] 9. Archive lookup — tests
+  - [x] 9.1 Write unit tests for `src/lib/archive.ts` (mocked `fetch`)
     - Availability API hit first; CDX not called if Availability succeeds.
     - CDX called when Availability returns no snapshot.
     - Both fail → `{ snapshotUrl: null, snapshotDate: null }`.
@@ -115,8 +115,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - **Concurrency invariant** — mock fetch tracks in-flight count; `fc.array(fc.webUrl(), {minLength:1, maxLength:20})`; assert peak in-flight ≤ 4.
     - **Validates: Requirements 10.5**
 
-- [ ] 10. Archive lookup — implementation
-  - [ ] 10.1 Implement `src/lib/archive.ts`
+- [x] 10. Archive lookup — implementation
+  - [x] 10.1 Implement `src/lib/archive.ts`
     - Export `lookupArchive(url: string, hint?: string): Promise<ArchiveResult>`.
     - Step 1: Availability API with timestamp defaulting to `currentDate − 1 year`.
     - Step 2: CDX fallback; select the last row; parse 14-digit timestamp to ISO date.
@@ -125,8 +125,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - On HTTP 429, pause all queued requests for `Retry-After` seconds (min 1, max 60; default 10 if absent).
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8_
 
-- [ ] 11. Text rewriting — tests
-  - [ ] 11.1 Write unit tests for `src/lib/rewrite.ts`
+- [x] 11. Text rewriting — tests
+  - [x] 11.1 Write unit tests for `src/lib/rewrite.ts`
     - Replace mode: dead URL in plain text swapped with snapshot URL.
     - Append mode: `(archived: <snap>)` inserted after URL in plain text.
     - Markdown Replace: only URL inside `()` replaced.
@@ -141,8 +141,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - **Property 11: Round-Trip Identity for All-Alive Inputs** — inputs where all links are alive; assert output === input for both modes.
     - **Validates: Requirements 16.1, 16.3**
 
-- [ ] 12. Text rewriting — implementation
-  - [ ] 12.1 Implement `src/lib/rewrite.ts`
+- [x] 12. Text rewriting — implementation
+  - [x] 12.1 Implement `src/lib/rewrite.ts`
     - Export `rewrite(input, links, mode): RewriteResult`.
     - Process substitutions in reverse offset order so earlier offsets stay valid.
     - Replace mode: swap URL span with `snapshotUrl` (for Markdown, replace only URL inside `()`).
@@ -150,8 +150,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - Collect URLs with no snapshot into `RewriteResult.unresolved`.
     - _Requirements: 13.1, 13.2, 13.3, 14.1, 14.2, 14.3, 14.4, 14.5, 16.1, 16.3_
 
-- [ ] 13. CSV report — tests
-  - [ ] 13.1 Write unit tests for `src/lib/report.ts`
+- [x] 13. CSV report — tests
+  - [x] 13.1 Write unit tests for `src/lib/report.ts`
     - Header row is first line with correct column order.
     - One row per unique URL.
     - `label` column empty when not available.
@@ -163,8 +163,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - **Property 13: CSV RFC 4180 Round-Trip** — `fc.array(fc.record({url: fc.webUrl(), reason: fc.string(), ...}))` including strings with `,`, `"`, `\n`; parse with an RFC 4180 parser; assert round-trip field equality.
     - **Validates: Requirements 15.1, 15.2, 15.5**
 
-- [ ] 14. CSV report — implementation
-  - [ ] 14.1 Implement `src/lib/report.ts`
+- [x] 14. CSV report — implementation
+  - [x] 14.1 Implement `src/lib/report.ts`
     - Export `generateCsv(links: LinkResult[]): string`.
     - Column order: `url, status, http_status, final_url, reason, snapshot_url, snapshot_date, label`.
     - RFC 4180 quoting: quote fields containing `,`, `"`, or newlines; escape `"` as `""`.
@@ -172,11 +172,11 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - Return only the CSV string; filename responsibility belongs to the download trigger.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.7_
 
-- [ ] 15. Checkpoint — lib modules complete
+- [x] 15. Checkpoint — lib modules complete
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 16. SSRF validation helper — tests
-  - [ ] 16.1 Write unit tests for `api/lib/validate.ts`
+- [x] 16. SSRF validation helper — tests
+  - [x] 16.1 Write unit tests for `api/lib/validate.ts`
     - Non-`http:`/`https:` scheme → rejected.
     - Port 8080 → rejected; ports 80, 443, absent → accepted.
     - URL > 2,048 characters → rejected.
@@ -192,8 +192,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - **Property 5: Batch Size Invariant** — `fc.array(fc.webUrl(), {minLength:1, maxLength:500})`; batch count = `ceil(N/25)`; each batch ≤ 25.
     - **Validates: Requirements 6.1**
 
-- [ ] 17. SSRF validation helper — implementation
-  - [ ] 17.1 Implement `api/lib/validate.ts`
+- [x] 17. SSRF validation helper — implementation
+  - [x] 17.1 Implement `api/lib/validate.ts`
     - Export `validateUrl(url: string): { valid: boolean; reason?: string }`.
     - Layer 1: scheme must be `http` or `https`; port must be 80, 443, or absent; URL ≤ 2,048 characters.
     - Export `isPrivateIp(addr: string): boolean` using bitwise arithmetic on numeric IP representation; covers all blocked ranges including IPv4-mapped IPv6.
@@ -201,8 +201,8 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - No network I/O in this module (pure validation logic only).
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 6.1, 6.8_
 
-- [ ] 18. Vercel serverless function — implementation
-  - [ ] 18.1 Implement `api/check.ts`
+- [x] 18. Vercel serverless function — implementation
+  - [x] 18.1 Implement `api/check.ts`
     - Import and use `validateUrl`, `isPrivateIp`, `validateBatch` from `api/lib/validate.ts`.
     - Layer 2: resolve hostname via `dns.promises.lookup({ all: true })`; call `isPrivateIp` on every resolved address; reject if any is private.
     - Issue `HEAD` request with 8-second timeout and `User-Agent: LazarusLinkChecker/1.0 (+https://<host>)` where host comes from `VERCEL_URL` env var (fallback: `lazarus.vercel.app`).
@@ -213,7 +213,7 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - `<deployed-host>` set from `VERCEL_URL`; fall back to `lazarus.vercel.app`.
     - _Requirements: 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 19. Checkpoint — API function and validation
+- [x] 19. Checkpoint — API function and validation
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 20. InputPanel component
