@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests on src/lib or api save",
+      "trigger": "PostFileSave",
+      "description": "Runs 'npm test -- --run' whenever a file under src/lib/ or api/ is saved",
+      "matcher": "(src/lib/|api/)",
+      "action": {
+        "type": "command",
+        "command": "npm test -- --run",
+        "timeout": 120
+      }
+    }
+  ]
+}

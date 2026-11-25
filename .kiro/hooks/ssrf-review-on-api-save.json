@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "SSRF review on api save",
+      "trigger": "PostFileSave",
+      "description": "When api/check.ts or api/lib/*.ts is saved, review the change against the SSRF security rules",
+      "matcher": "api/(check\\.ts|lib/[^/]+\\.ts)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file under api/ was just saved. Review the change against the SSRF security rules in .kiro/steering/tech.md (section 'Security rules for api/check.ts'). Check: (1) only http/https on ports 80/443, URLs ≤ 2048 chars; (2) DNS pre-check rejects all private/loopback/link-local/CGNAT/multicast/reserved ranges; (3) every redirect hop is re-validated; (4) fetch uses undici's own fetch (imported from 'undici') together with the undici Agent dispatcher — not the Node global fetch; (5) response bodies and headers are never forwarded to the client; (6) batch limit of 25 is enforced. Report any violation clearly."
+      }
+    }
+  ]
+}

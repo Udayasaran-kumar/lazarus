@@ -1,9 +1,13 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import dns from 'dns/promises'
 import net from 'net'
+// fetch and its Response type come from undici, the same package as the Agent
+// dispatcher. Node's global fetch bundles a different undici and rejects it.
+import { fetch, type Response } from 'undici'
 
 type LookupAddress = { address: string; family: number }
 import { validateUrl, isPrivateIp, validateBatch } from './lib/validate'
+import { createSsrfSafeAgent } from './lib/ssrf-dispatcher'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -30,6 +34,13 @@ const USER_AGENT = `LazarusLinkChecker/1.0 (+https://${DEPLOYED_HOST})`
 const TIMEOUT_MS = 8000
 const MAX_BODY_BYTES = 64 * 1024 // 64 KB for soft-404 detection
 const MAX_REDIRECTS = 5
+
+/**
+ * Module-level undici Agent whose connect.lookup hook validates every DNS
+ * result before allowing a TCP connection (closes the DNS TOCTOU / rebinding
+ * window at the socket layer).
+ */
+const ssrfSafeDispatcher = createSsrfSafeAgent()
 
 // ---------------------------------------------------------------------------
 // DNS pre-check: resolve hostname and reject private IPs
@@ -79,6 +90,7 @@ async function fetchWithTimeout(
     redirect: 'manual', // we handle redirects ourselves
     headers: { 'User-Agent': USER_AGENT },
     signal,
+    dispatcher: ssrfSafeDispatcher,
   })
 }
 
@@ -153,6 +165,12 @@ async function checkUrl(originalUrl: string): Promise<UrlCheckResult> {
           if ((err as Error).name === 'AbortError') {
             return { url: originalUrl, status: 'wounded', httpStatus: null, finalUrl: currentUrl, reason: 'timeout' }
           }
+          console.error('[check] GET fetch error for %s:', currentUrl, err)
+          const msg2 = (err as NodeJS.ErrnoException).message ?? ''
+          const code2 = (err as NodeJS.ErrnoException).code ?? ''
+          if (code2 === 'SSRF_BLOCKED' || msg2.toLowerCase().includes('ssrf')) {
+            return { url: originalUrl, status: 'dead', httpStatus: null, finalUrl: currentUrl, reason: 'ssrf_blocked' }
+          }
           return { url: originalUrl, status: 'dead', httpStatus: null, finalUrl: currentUrl, reason: 'connection_refused' }
         }
       }
@@ -161,8 +179,13 @@ async function checkUrl(originalUrl: string): Promise<UrlCheckResult> {
       if ((err as Error).name === 'AbortError') {
         return { url: originalUrl, status: 'wounded', httpStatus: null, finalUrl: currentUrl, reason: 'timeout' }
       }
-      // Connection refused, DNS error, etc.
-      const msg = (err as Error).message ?? ''
+      // SSRF block from undici dispatcher, DNS error, connection refused, etc.
+      console.error('[check] HEAD fetch error for %s:', currentUrl, err)
+      const msg = (err as NodeJS.ErrnoException).message ?? ''
+      const code = (err as NodeJS.ErrnoException).code ?? ''
+      if (code === 'SSRF_BLOCKED' || msg.toLowerCase().includes('ssrf')) {
+        return { url: originalUrl, status: 'dead', httpStatus: null, finalUrl: currentUrl, reason: 'ssrf_blocked' }
+      }
       const reason = msg.includes('ENOTFOUND') || msg.includes('EAI_AGAIN') ? 'dns' : 'connection_refused'
       return { url: originalUrl, status: 'dead', httpStatus: null, finalUrl: currentUrl, reason }
     }

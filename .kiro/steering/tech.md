@@ -25,3 +25,11 @@ The function fetches URLs that users supply, so it must not become an open proxy
 
 - Small, pure functions; no classes unless needed. Name things for what they do.
 - Errors are shown to the user in plain words; never a blank screen.
+
+## Implementation note — undici fetch/Agent coupling
+
+`api/check.ts` must import `fetch` from `'undici'` (not use the Node global `fetch`).
+Node bundles its own copy of undici internally; passing an undici `Agent` as `dispatcher`
+to the global `fetch` causes `UND_ERR_INVALID_ARG: invalid onRequestStart method` and
+makes every request fail silently as `connection_refused`.  Keeping `fetch` and `Agent`
+from the same `undici` import is non-negotiable.

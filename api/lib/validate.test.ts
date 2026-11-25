@@ -198,9 +198,92 @@ describe('isPrivateIp — IPv6', () => {
     expect(isPrivateIp('::ffff:192.168.0.1')).toBe(true)
   })
 
-  it('does NOT block 2001:db8:: (documentation range, treated as public)', () => {
-    // Not in the blocked ranges per the spec
-    expect(isPrivateIp('2001:4860:4860::8888')).toBe(false) // Google DNS IPv6
+  it('does NOT block 2001:4860:4860::8888 (Google DNS IPv6)', () => {
+    expect(isPrivateIp('2001:4860:4860::8888')).toBe(false)
+  })
+
+  // ── New: zone-ID addresses (fail-closed) ───────────────────────────────
+  it('blocks fe80::1%eth0 (zone-ID link-local)', () => {
+    expect(isPrivateIp('fe80::1%eth0')).toBe(true)
+  })
+
+  it('blocks fe80::%lo (zone-ID, bare link-local prefix)', () => {
+    expect(isPrivateIp('fe80::%lo')).toBe(true)
+  })
+
+  // ── New: :: unspecified address ────────────────────────────────────────
+  it('blocks :: (IPv6 unspecified)', () => {
+    expect(isPrivateIp('::')).toBe(true)
+  })
+
+  // ── New: IPv6 multicast ff00::/8 ───────────────────────────────────────
+  it('blocks ff02::1 (IPv6 multicast all-nodes)', () => {
+    expect(isPrivateIp('ff02::1')).toBe(true)
+  })
+
+  it('blocks ff00:: (IPv6 multicast range start)', () => {
+    expect(isPrivateIp('ff00::')).toBe(true)
+  })
+
+  // ── New: NAT64 64:ff9b::/96 ───────────────────────────────────────────
+  it('blocks 64:ff9b::a00:1 (NAT64 embedding 10.0.0.1 — private)', () => {
+    // 10.0.0.1 in hex: 0a000001; as last 32-bit group: 0a00:0001
+    expect(isPrivateIp('64:ff9b::a00:1')).toBe(true)
+  })
+
+  it('allows 64:ff9b::808:808 (NAT64 embedding 8.8.8.8 — public)', () => {
+    // 8.8.8.8 in hex: 08080808; as last 32-bit group: 0808:0808
+    expect(isPrivateIp('64:ff9b::808:808')).toBe(false)
+  })
+})
+
+// ── Fail-closed parsing ────────────────────────────────────────────────────
+
+describe('isPrivateIp — fail-closed parsing', () => {
+  it('blocks malformed IPv4 "999.0.0.1"', () => {
+    expect(isPrivateIp('999.0.0.1')).toBe(true)
+  })
+
+  it('blocks malformed IPv4 "abc"', () => {
+    expect(isPrivateIp('abc')).toBe(true)
+  })
+
+  it('blocks malformed IPv4 "1.2.3"', () => {
+    expect(isPrivateIp('1.2.3')).toBe(true)
+  })
+
+  it('blocks malformed IPv4 "1.2.3.4.5"', () => {
+    expect(isPrivateIp('1.2.3.4.5')).toBe(true)
+  })
+})
+
+// ── New IPv4 ranges ────────────────────────────────────────────────────────
+
+describe('isPrivateIp — multicast 224.0.0.0/4', () => {
+  it('blocks 224.0.0.1 (multicast start + 1)', () => {
+    expect(isPrivateIp('224.0.0.1')).toBe(true)
+  })
+
+  it('blocks 224.0.0.0 (multicast range start)', () => {
+    expect(isPrivateIp('224.0.0.0')).toBe(true)
+  })
+
+  it('blocks 239.255.255.255 (multicast range end)', () => {
+    expect(isPrivateIp('239.255.255.255')).toBe(true)
+  })
+})
+
+describe('isPrivateIp — reserved 240.0.0.0/4', () => {
+  it('blocks 240.0.0.1 (reserved start + 1)', () => {
+    expect(isPrivateIp('240.0.0.1')).toBe(true)
+  })
+
+  it('blocks 240.0.0.0 (reserved range start)', () => {
+    expect(isPrivateIp('240.0.0.0')).toBe(true)
+  })
+
+  it('blocks 255.255.255.255 (broadcast / reserved range end)', () => {
+    expect(isPrivateIp('255.255.255.255')).toBe(true)
   })
 })
 
