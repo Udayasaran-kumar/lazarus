@@ -6,7 +6,7 @@ Paste any Markdown, HTML, or plain text — or drop a browser bookmarks file —
 
 **Live URL:** https://lazarus-bice.vercel.app
 
-Built for [Kiroween 2026](https://devpost.com/), Resurrection category.
+Built for [Kiroween 2026](https://kiroween.devpost.com/), Resurrection category.
 
 ---
 
@@ -22,7 +22,7 @@ Built for [Kiroween 2026](https://devpost.com/), Resurrection category.
 
 ## Running locally
 
-You need [Node.js](https://nodejs.org/) ≥ 18 and the [Vercel CLI](https://vercel.com/docs/cli).
+You need [Node.js](https://nodejs.org/) 20 or later and the [Vercel CLI](https://vercel.com/docs/cli).
 
 ```bash
 # 1. Install dependencies
@@ -44,7 +44,7 @@ npm run dev
 ### Other commands
 
 ```bash
-npm test          # run the Vitest unit-test suite (185 tests)
+npm test          # run the Vitest unit-test suite (186 tests)
 npm run typecheck # TypeScript strict-mode check with no emit
 npm run build     # production build to dist/
 ```
@@ -86,17 +86,18 @@ Three workspace-level steering files in `.kiro/steering/` shaped every agent run
 - **`tech.md`** — specifies the full stack (Vite + React + TypeScript strict, one Vercel function, Wayback APIs from the browser), the security rules for `api/check.ts` (SSRF, TOCTOU, batch limit, response isolation), and an implementation note pinning `fetch` and `Agent` to the same undici import.
 - **`structure.md`** — maps every module to its file path and states the rule that every `src/lib/` module gets a sibling test file.
 
-These files were written by hand before any Kiro run. Every agent and spec run that followed could see them, so the generated code matched the intended architecture from the first task.
+These files were written before any Kiro run (drafted with Claude Code from the product idea, as the brief for Kiro). Every agent and spec run that followed could see them, so the generated code matched the intended architecture from the first task. Kiro later added an implementation note to `tech.md` itself after a live bug (see below).
 
 ### lazarus-core spec
 
 The main spec (`lazarus-core`, 17 requirements, 30 tasks) was generated with `kiro-cli chat --v3 --mode spec`, then executed in three headless agent batches:
 
-- **Tasks 1–15** — project scaffold, shared types, and all `src/lib/` modules (extract, classify, softfail, archive, rewrite, report), each with unit tests written before implementation.
-- **Tasks 16–19** — the SSRF validation helper (`api/lib/validate.ts`) and the Vercel function (`api/check.ts`), tests first.
+- **Tasks 1–8** — project scaffold, shared types, link extraction, status classification and soft-404 detection, tests before implementation.
+- **Tasks 9–19** — Wayback lookups, rewriting, CSV, the SSRF validation helper (`api/lib/validate.ts`) and the Vercel function (`api/check.ts`), tests first.
 - **Tasks 20–27** — React components (InputPanel, Tombstone, Spirit, Graveyard, ErrorBoundary), app wiring, CSS theme, and accessibility audit.
+- **Tasks 28–30** — sample inputs, this README, licence, final checkpoint and small UI polish.
 
-Kiro followed the spec tasks in order, ran `npm test` and `npm run typecheck` at each checkpoint, and updated `tasks.md` as it went. About 32 of 50 free credits were used across those runs.
+Kiro followed the spec tasks in order, ran `npm test` and `npm run typecheck` at each checkpoint, and updated `tasks.md` as it went. The whole project fit in Kiro's free plan (50 credits a month).
 
 ### ssrf-hardening bugfix spec
 
@@ -113,11 +114,14 @@ Two hooks in `.kiro/hooks/` ran automatically throughout development:
 
 ### Hand fixes
 
-A few integration issues surfaced only in live browser testing and were fixed manually with Claude Code to conserve Kiro credits:
+Some bugs only showed up in live runs, which the mocked unit tests could not catch. Claude Code found them by running the real function and the app in a browser:
 
-1. Node's global `fetch` rejected the undici `Agent` dispatcher (a version-coupling issue), causing every link to report as dead. Kiro later added the fix to `tech.md` as a permanent note, but the initial patch to `api/check.ts` was applied by hand.
-2. The browser-side orchestration was reading the API reply as a bare array instead of `{ results: [...] }`, leaving the UI stuck at 0 of N links checked.
-3. URL-pattern-based soft-404 detection was running even when no body was available, causing redirected-to-homepage detection to misfire.
+1. Node's global `fetch` rejected the undici `Agent` dispatcher (two different undici copies), so every link was reported dead. Claude Code wrote the bug report; **Kiro** fixed it (undici's own `fetch`), added a regression test and recorded the rule in `tech.md`. The follow-up TypeScript typing fix was made by hand.
+2. Fixed by hand: the browser read the API reply as a bare array instead of `{ results: [...] }`, leaving the UI stuck at 0 of N links checked.
+3. Fixed by hand: the URL-based soft-404 checks (redirect to a home page, cross-domain redirect to a shallower path) only ran when a page body was present, and the API never sends bodies, so a dead GeoCities page that now redirects to yahoo.com showed as alive.
+4. Fixed by hand: on Vercel the function crashed with `ERR_MODULE_NOT_FOUND`, because Node ESM needs `.js` extensions on relative imports.
+
+Hand fixes were made with Claude Code to save Kiro credits; every one is described in the git history.
 
 The steering files, specs, tasks, and hooks are all committed in `.kiro/` for judges to inspect.
 
