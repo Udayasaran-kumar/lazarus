@@ -11,7 +11,7 @@
 import dns from 'dns/promises'
 import type { LookupAllOptions, LookupAddress } from 'dns'
 import { Agent } from 'undici'
-import { isPrivateIp } from './validate'
+import { isPrivateIp } from './validate.js'
 
 // ---------------------------------------------------------------------------
 // Types

@@ -6,8 +6,8 @@ import net from 'net'
 import { fetch, type Response } from 'undici'
 
 type LookupAddress = { address: string; family: number }
-import { validateUrl, isPrivateIp, validateBatch } from './lib/validate'
-import { createSsrfSafeAgent } from './lib/ssrf-dispatcher'
+import { validateUrl, isPrivateIp, validateBatch } from './lib/validate.js'
+import { createSsrfSafeAgent } from './lib/ssrf-dispatcher.js'
 
 // ---------------------------------------------------------------------------
 // Types
