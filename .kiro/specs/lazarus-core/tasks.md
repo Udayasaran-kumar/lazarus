@@ -286,22 +286,22 @@ Every `src/lib/` module gets a sibling `*.test.ts` file using Vitest. Property-b
     - Verify `role="alert"` on error regions.
     - _Requirements: 12.1, 12.2, 12.3_
 
-- [ ] 28. Sample inputs
-  - [ ] 28.1 Create sample files in `samples/`
+- [x] 28. Sample inputs
+  - [x] 28.1 Create sample files in `samples/`
     - `samples/README-with-dead-links.md`: a realistic Markdown README containing a mix of alive, dead, and wounded links for judges to demo with.
     - `samples/bookmarks.html`: a realistic browser bookmarks export with varied link ages and statuses.
     - _Requirements: 1.1, 1.2, 5.1_
 
-- [ ] 29. README
-  - [ ] 29.1 Write `README.md`
+- [x] 29. README
+  - [x] 29.1 Write `README.md`
     - What Lazarus does (one-paragraph summary aligned with the product definition).
-    - How to run locally: `npm install`, `npm run dev`, `npm test`, `npm run typecheck`.
+    - How to run locally: `npm install`, `vercel dev`, `npm test`, `npm run typecheck`.
     - How to deploy to Vercel.
     - How Kiro was used: specs, steering files, hooks — brief honest account.
     - Attribution for the Internet Archive Wayback Machine API.
     - _Requirements: (project documentation — covers all 17 requirements indirectly)_
 
-- [ ] 30. Final checkpoint — full suite
+- [x] 30. Final checkpoint — full suite
   - Run `npm test` and `npm run typecheck`; ensure all tests pass and there are no type errors. Ask the user if questions arise.
 
 ---

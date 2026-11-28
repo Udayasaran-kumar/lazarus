@@ -124,6 +124,14 @@ interface AvailabilityResponse {
   }
 }
 
+/** Ensure a Wayback snapshot URL uses https://. */
+function toHttps(snapshotUrl: string): string {
+  if (snapshotUrl.startsWith('http://')) {
+    return 'https://' + snapshotUrl.slice('http://'.length)
+  }
+  return snapshotUrl
+}
+
 async function fetchAvailability(url: string, timestamp: string): Promise<ArchiveResult | null> {
   const apiUrl =
     `https://archive.org/wayback/available?url=${encodeURIComponent(url)}` +
@@ -138,7 +146,7 @@ async function fetchAvailability(url: string, timestamp: string): Promise<Archiv
     if (!closest?.available || !closest.url) return null
 
     const snapshotDate = tsToIsoDate(closest.timestamp)
-    return { snapshotUrl: closest.url, snapshotDate }
+    return { snapshotUrl: toHttps(closest.url), snapshotDate }
   } catch {
     return null
   }
@@ -166,7 +174,7 @@ async function fetchCdx(url: string): Promise<ArchiveResult | null> {
     const originalUrl = lastRow[2]
     if (!timestamp || timestamp.length < 8) return null
 
-    const snapshotUrl = `https://web.archive.org/web/${timestamp}/${originalUrl}`
+    const snapshotUrl = toHttps(`https://web.archive.org/web/${timestamp}/${originalUrl}`)
     const snapshotDate = tsToIsoDate(timestamp)
     return { snapshotUrl, snapshotDate }
   } catch {

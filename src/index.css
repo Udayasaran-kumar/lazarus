@@ -531,6 +531,11 @@ button, input, textarea, select {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.graveyard__section:last-child {
+  margin-bottom: 0;
 }
 
 .graveyard__section-title {

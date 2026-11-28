@@ -190,4 +190,29 @@ describe('lookupArchive', () => {
     expect(result.snapshotUrl).toBeNull()
     expect(result.snapshotDate).toBeNull()
   })
+
+  it('normalises http:// snapshot URLs to https:// from Availability API', async () => {
+    // The Wayback Availability API sometimes returns http:// snapshot URLs.
+    // Lazarus should always return https://.
+    mockFetch.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          archived_snapshots: {
+            closest: {
+              available: true,
+              url: 'http://web.archive.org/web/20100301000000/http://example.com/',
+              timestamp: '20100301000000',
+              status: '200',
+            },
+          },
+        }),
+        { status: 200 },
+      ),
+    )
+
+    const result = await lookupArchive('http://example.com/')
+
+    expect(result.snapshotUrl).toBe('https://web.archive.org/web/20100301000000/http://example.com/')
+    expect(result.snapshotUrl).not.toMatch(/^http:\/\//)
+  })
 })
