@@ -21,7 +21,7 @@ From the judges' Nov 26 email: show it working in the first 10–15 seconds, cut
 | 0:55–1:15 | Replace mode → **Rewrite Text** → the rewritten text; **Download CSV** | "One click gives my text back with the archive links swapped in, or a CSV report." |
 | 1:15–1:45 | `.kiro/steering/` then `.kiro/specs/lazarus-core/requirements.md` and `tasks.md` | "It was built with Kiro. Steering files set the product and security rules first. Kiro's spec mode turned them into 17 requirements and 30 tasks, and Kiro built every task, tests first." |
 | 1:45–2:15 | `.kiro/specs/ssrf-hardening/bugfix.md`, then the hook file | "The link checker fetches addresses people type, so it must never reach private networks. A review found three gaps; Kiro's bugfix spec wrote regression tests and fixed them. This agent hook re-checks the security rules every time the server code changes." |
-| 2:15–2:35 | Terminal or browser: `curl` the live `/api/check` with `http://localhost/` and `http://169.254.169.254/` and show `"reason":"ssrf_blocked"` | "And it holds on the live site: local and cloud-metadata addresses are refused before any connection is made." |
+| 2:15–2:35 | Terminal in the `lazarus` folder: run `sh samples/ssrf-demo.sh` and show the two `"reason": "ssrf_blocked"` lines | "And it holds on the live site: local and cloud-metadata addresses are refused before any connection is made." |
 | 2:35–2:50 | The graveyard | "Lazarus. Bring dead links back to life." |
 
 ## After recording
@@ -31,7 +31,7 @@ From the judges' Nov 26 email: show it working in the first 10–15 seconds, cut
 3. Check the link in an incognito window, paste it into Devpost.
 4. Take 5 stills for the gallery from the video.
 
-The command for the 2:15 shot (paste it, don't type it):
+The 2:15 shot runs `sh samples/ssrf-demo.sh`, which sends this request:
 
 ```bash
 curl -s https://lazarus-bice.vercel.app/api/check -H 'content-type: application/json' -d '{"urls":["http://localhost/","http://169.254.169.254/latest/meta-data/"]}'
